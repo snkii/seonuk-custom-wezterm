@@ -343,6 +343,33 @@ config.window_frame = {
   active_titlebar_bg = gruvbox.bg0_h,
   inactive_titlebar_bg = gruvbox.bg0_h,
 }
+
+-- macOS 창 위쪽: 애플 Liquid Glass 지침대로 막대에 따로 색을 칠하지 않고, 터미널의 유리 배경이
+-- 창 맨 위까지 이어지게 한다. 신호등 버튼은 탭바 안에 들어간다.
+if is_mac then
+  local clear = 'rgba(0, 0, 0, 0)'
+  -- 그림자를 켜 두면 macOS 27 이 반투명 창 모서리에 어긋난 테두리를 덧그려서 끈다
+  config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE|MACOS_FORCE_DISABLE_SHADOW'
+  -- 제목 표시줄이 따로 없으므로 탭이 하나여도 탭바를 보여야 버튼이 글자를 가리지 않는다
+  config.hide_tab_bar_if_only_one_tab = false
+  config.show_close_tab_button_in_tabs = false -- 닫기는 Cmd+W
+  config.show_tab_index_in_tab_bar = false
+  config.window_frame.active_titlebar_bg = clear
+  config.window_frame.inactive_titlebar_bg = clear
+  local tab_bar = config.colors.tab_bar
+  tab_bar.background = clear
+  tab_bar.inactive_tab_edge = clear
+  -- 반투명 색을 주면 글자 뒤에서 겹쳐 얼룩지므로, 현재 탭은 글자 밝기로만 구분한다
+  tab_bar.active_tab = { bg_color = clear, fg_color = gruvbox.fg }
+  tab_bar.inactive_tab = { bg_color = clear, fg_color = gruvbox.gray }
+  tab_bar.new_tab = { bg_color = clear, fg_color = gruvbox.gray }
+  config.colors.tab_bar = tab_bar
+  -- WezTerm 이 비워 두는 폭이 새 신호등 버튼 간격보다 좁아 첫 탭이 초록 버튼과 겹치므로 조금 더 민다
+  wezterm.on('update-status', function(window)
+    window:set_left_status(window:get_dimensions().is_full_screen and '' or '  ')
+  end)
+end
+
 config.inactive_pane_hsb = { saturation = 0.85, brightness = 0.7 } -- 분할했을 때 안 쓰는 칸은 살짝 어둡게
 
 -- 터미널 안 이미지: iTerm2·Sixel 은 기본 지원, Kitty 그래픽 프로토콜은 켜야 한다 (yazi·timg·일부 AI CLI 가 씀)
